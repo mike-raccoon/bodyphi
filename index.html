@@ -37,7 +37,7 @@ body{margin:0;background:#6b0f38;color:#fff;font:17px/1.5 Onest,system-ui,sans-s
 const $=i=>document.getElementById(i),un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
 let lang=store('bp-lang')||(/^(uk|ru)/.test(navigator.language)?'uk':'en');
-const T={uk:['Введіть пароль, щоб відкрити сайт','Відкрити','Відкриваю…','Пароль не підходить. Спробуйте ще раз.'],en:['Enter the password to open the site','Open','Opening…','That password doesn’t work. Please try again.']}[lang];
+const T={uk:['Введіть пароль, щоб відкрити сайт','Відкрити','Відкриваю…','Пароль не підходить. Спробуйте ще раз.','Потрібне захищене з’єднання. Відкрийте https://bodyphi.com. Якщо воно ще не працює, спробуйте трохи пізніше.'],en:['Enter the password to open the site','Open','Opening…','That password doesn’t work. Please try again.','A secure connection is needed. Open https://bodyphi.com. If it isn’t ready yet, try again a little later.']}[lang];
 document.documentElement.lang=lang;$('lb').textContent=T[0];$('go').textContent=T[1];
 const show=(d,l)=>{
   $('css').textContent=d.css;
@@ -47,7 +47,7 @@ const show=(d,l)=>{
   document.querySelector('.lang').addEventListener('click',e=>{const n=e.currentTarget.dataset.lang,y=scrollY;store('bp-lang',n);show(d,n);scrollTo({top:y,behavior:'instant'});document.querySelector('.lang').focus({preventScroll:true})});
 };
 $('gf').addEventListener('submit',async e=>{
-  e.preventDefault();$('go').disabled=true;$('go').textContent=T[2];$('err').textContent='';
+  e.preventDefault();if(!self.crypto?.subtle){$('err').textContent=T[4];return}$('go').disabled=true;$('go').textContent=T[2];$('err').textContent='';
   try{
     const m=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un('ddwtnULRe/ztyHL6G8nDiA=='),iterations:1000000},m,{name:'AES-GCM',length:256},false,['decrypt']);
